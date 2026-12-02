@@ -1,0 +1,43 @@
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useEffect, useState, type FormEvent } from 'react'
+import { ArrowLeft, ArrowRight, Eye, EyeOff, LoaderCircle, GraduationCap, Heart, ShieldCheck } from 'lucide-react'
+import { supabase } from '@/integrations/supabase/client'
+import { lovable } from '@/integrations/lovable'
+import { Button } from '@/components/ui/button'
+import { Brand } from '@/components/brand'
+import { useSession } from '@/components/session'
+import { pageHead } from '@/lib/metadata'
+
+export const Route = createFileRoute('/auth')({ head: () => pageHead('Welcome back', 'Sign in to your SchoolSync school, teacher, parent, or platform account.') , component: AuthPage })
+function AuthPage() {
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login')
+  const [role, setRole] = useState('school')
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [message, setMessage] = useState(''); const [visible, setVisible] = useState(false)
+  const { user } = useSession(); const navigate = useNavigate()
+  useEffect(() => { if (user && !window.location.hash.includes('type=recovery')) void navigate({ to: '/dashboard', replace: true }) }, [user, navigate])
+  function changeMode(next: typeof mode) { setMode(next); setError(''); setMessage('') }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError(''); setMessage('')
+    const values = new FormData(event.currentTarget); const email = String(values.get('email')).trim(); const password = String(values.get('password') || '')
+    try {
+      if (mode === 'forgot') {
+        const result = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` })
+        if (result.error) throw result.error
+        setMessage('If an account uses that email, a password reset link is on its way.')
+      } else if (mode === 'signup') {
+        const result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: String(values.get('name')) } } })
+        if (result.error) throw result.error
+        setMessage('Check your email to confirm your account. After confirmation, sign in here.')
+      } else {
+        const result = await supabase.auth.signInWithPassword({ email, password })
+        if (result.error) throw result.error
+        await navigate({ to: '/dashboard' })
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : 'Sign-in failed. Please try again.') } finally { setBusy(false) }
+  }
+  async function social(provider: 'google' | 'lovable') {
+    setBusy(true); setError('')
+    try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin }); if (result.error) throw result.error; if (!result.redirected) await navigate({ to: '/dashboard' }) } catch (e) { setError(e instanceof Error ? e.message : 'Could not sign in.') } finally { setBusy(false) }
+  }
+  return <div className="min-h-screen bg-card"><header className="mx-auto flex h-24 max-w-7xl items-center justify-between px-6 sm:px-10"><Link to="/"><Brand /></Link><Button asChild variant="ghost"><Link to="/"><ArrowLeft />Back to home</Link></Button></header><main className="mx-auto grid max-w-6xl gap-16 px-6 pb-20 pt-12 lg:grid-cols-2 lg:pt-20"><div className="hidden lg:block"><span className="section-kicker">A little more connected. Every day.</span><h1 className="mt-5 max-w-md text-5xl font-semibold leading-tight">Your school.<br />Your people.<br /><span className="text-primary">All together.</span></h1><p className="mt-6 max-w-sm text-base leading-7 text-muted-foreground">From the morning register to the moment they arrive home. A clearer picture of every school day.</p><div className="mt-10 grid gap-6">{[[GraduationCap, 'For every school', 'A space that feels like your own.'], [Heart, 'For every family', 'Stay close to your child’s school day.'], [ShieldCheck, 'Always in safe hands', 'Private records. The right access.']].map(([Icon, title, text]) => { const I = Icon as typeof Heart; return <div key={String(title)} className="flex gap-4"><span className="flex size-11 items-center justify-center rounded-lg bg-secondary text-primary"><I className="size-5" /></span><div><h3 className="text-sm font-semibold">{String(title)}</h3><p className="mt-1 text-sm text-muted-foreground">{String(text)}</p></div></div> })}</div></div><div className="mx-auto w-full max-w-md"><div className="mb-7 flex border-b border-border">{[['school','School'],['teacher','Teacher'],['parent','Parent'],['platform','Platform']].map(([value,label]) => <Button key={value} variant="ghost" className={`flex-1 rounded-none border-b-2 px-2 ${role === value ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`} onClick={() => setRole(value || 'school')}>{label}</Button>)}</div><h2 className="text-3xl font-semibold">{mode === 'login' ? 'Welcome back' : mode === 'signup' ? 'Join your school community' : 'Forgot your password?'}</h2><p className="mb-8 mt-3 text-sm text-muted-foreground">{mode === 'login' ? `Sign in to your ${role === 'platform' ? 'platform owner' : role} account.` : mode === 'signup' ? 'Your school will link your account to the right portal.' : 'We’ll send a secure link to your email address.'}</p><form onSubmit={submit} className="grid gap-5">{mode === 'signup' && <label className="field">Full name<input name="name" autoComplete="name" required /></label>}<label className="field">Email address<input type="email" name="email" placeholder="you@school.edu" autoComplete="email" required /></label>{mode !== 'forgot' && <label className="field"><span className="flex justify-between">Password{mode === 'login' && <Button type="button" variant="link" className="h-auto p-0 text-xs" onClick={() => changeMode('forgot')}>Forgot password?</Button>}</span><span className="relative"><input type={visible ? 'text' : 'password'} name="password" minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="At least 8 characters" required /><Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>{visible ? <EyeOff /> : <Eye />}</Button></span></label>}{error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-sm text-destructive">{error}</p>}{message && <p role="status" className="rounded-md bg-success-soft p-3 text-sm text-success">{message}</p>}<Button disabled={busy} className="h-11">{busy ? <LoaderCircle className="animate-spin" /> : null}{mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send reset link'}<ArrowRight /></Button></form>{mode !== 'forgot' && <><div className="my-6 flex items-center gap-4 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or continue with<span className="h-px flex-1 bg-border" /></div><div className="grid gap-3"><Button disabled={busy} onClick={() => social('google')} variant="outline" className="h-11 gap-2.5 border-google-border bg-google-bg px-3 font-medium text-google-ink"><svg aria-hidden="true" viewBox="0 0 24 24" className="!size-[18px]"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>Continue with Google</Button><Button disabled={busy} onClick={() => social('lovable')} variant="outline" className="h-11"><Heart className="text-primary" />Continue with Lovable</Button></div></>}<p className="mt-7 text-center text-sm text-muted-foreground">{mode === 'login' ? 'New to SchoolSync? ' : 'Already have an account? '}<Button variant="link" className="h-auto p-0" onClick={() => changeMode(mode === 'login' ? 'signup' : 'login')}>{mode === 'login' ? 'Create an account' : 'Sign in'}</Button></p></div></main></div>
+}
