@@ -14,4 +14,10 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it("keeps the school demo under the sign-in gate", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes('/school-demo');
+    expect(matches.at(-1)?.routeId).toBe('/_authenticated/school-demo');
+    expect(matches.some(match => match.routeId === '/_authenticated')).toBe(true);
+  });
 });

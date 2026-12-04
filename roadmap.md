@@ -1,4 +1,5 @@
 # School platform rebuild
+- [x] Signed-in school demo with attendance, classes, and reports — verified signed-in access, sample edits, reset, CSV export, and mobile layout
 - [ ] Central welcome page and school portal entry
 - [ ] Sign-in, account creation, recovery, and sign-out
 - [ ] School registration, profile, and logo uploads
