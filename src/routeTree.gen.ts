@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedSchoolDemoRouteImport } from './routes/_authenticated/school-demo'
 import { Route as SSlugRouteImport } from './routes/s.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -46,6 +47,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSchoolDemoRoute = AuthenticatedSchoolDemoRouteImport.update({
+  id: '/school-demo',
+  path: '/school-demo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const SSlugRoute = SSlugRouteImport.update({
   id: '/s/$slug',
   path: '/s/$slug',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/school-demo': typeof AuthenticatedSchoolDemoRoute
   '/s/$slug': typeof SSlugRoute
 }
 export interface FileRoutesByTo {
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/school-demo': typeof AuthenticatedSchoolDemoRoute
   '/s/$slug': typeof SSlugRoute
 }
 export interface FileRoutesById {
@@ -76,15 +84,28 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/school-demo': typeof AuthenticatedSchoolDemoRoute
   '/s/$slug': typeof SSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/register' | '/reset-password' | '/dashboard' | '/s/$slug'
+    | '/'
+    | '/auth'
+    | '/register'
+    | '/reset-password'
+    | '/dashboard'
+    | '/school-demo'
+    | '/s/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/auth' | '/register' | '/reset-password' | '/dashboard' | '/s/$slug'
+    | '/'
+    | '/auth'
+    | '/register'
+    | '/reset-password'
+    | '/dashboard'
+    | '/school-demo'
+    | '/s/$slug'
   id:
     | '__root__'
     | '/'
@@ -93,6 +114,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/_authenticated/dashboard'
+    | '/_authenticated/school-demo'
     | '/s/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -149,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/school-demo': {
+      id: '/_authenticated/school-demo'
+      path: '/school-demo'
+      fullPath: '/school-demo'
+      preLoaderRoute: typeof AuthenticatedSchoolDemoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/s/$slug': {
       id: '/s/$slug'
       path: '/s/$slug'
@@ -161,10 +190,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedSchoolDemoRoute: typeof AuthenticatedSchoolDemoRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedSchoolDemoRoute: AuthenticatedSchoolDemoRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
