@@ -1,11 +1,16 @@
 # School platform rebuild
 - [x] Signed-in school demo with attendance, classes, and reports — verified signed-in access, sample edits, reset, CSV export, and mobile layout
-- [ ] Central welcome page and school portal entry
-- [ ] Sign-in, account creation, recovery, and sign-out
-- [ ] School registration, profile, and logo uploads
+- [x] Central welcome page and school portal entry
+- [x] Sign-in, account creation, recovery, and sign-out
+- [x] School registration and logo uploads
+- [ ] School profile, branding, account settings, and dark mode
 - [ ] School administration, teacher attendance, and parent records
+- [ ] Administrator and principal school-management access
+- [ ] Parent-school messages, calendar, and notification read states
 - [ ] Platform school approval and support management
 - [ ] Reports and exports
 - [ ] End-to-end and mobile verification
+- [ ] Assign platform owner — waiting for the owner's account email
+- [ ] Verify operational school flow — waiting for an approved school; demo tests must remain local
 - [ ] Automatic custom subdomains — blocked by domain provisioning outside this app; use /s/{school} addresses
 - [ ] Subscription billing and automated email delivery — require provider setup

@@ -15,6 +15,13 @@
       "when": 1796248107650,
       "tag": "0001_harden_school_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796344412663,
+      "tag": "0002_school_messages_and_record_integrity",
+      "breakpoints": true
     }
   ]
 }
