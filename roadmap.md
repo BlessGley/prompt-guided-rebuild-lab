@@ -10,7 +10,7 @@
 - [ ] Platform school approval and support management
 - [ ] Reports and exports
 - [ ] End-to-end and mobile verification
-- [ ] Assign platform owner — waiting for the owner's account email
+- [x] Assign company platform owner — blessgley3@gmail.com verified with the platform-owner role
 - [ ] Verify operational school flow — waiting for an approved school; demo tests must remain local
 - [ ] Automatic custom subdomains — blocked by domain provisioning outside this app; use /s/{school} addresses
 - [ ] Subscription billing and automated email delivery — require provider setup

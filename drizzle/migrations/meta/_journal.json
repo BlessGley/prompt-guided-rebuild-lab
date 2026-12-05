@@ -22,6 +22,20 @@
       "when": 1796344412663,
       "tag": "0002_school_messages_and_record_integrity",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796480068566,
+      "tag": "0003_add_principal_school_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796480085687,
+      "tag": "0004_enable_principal_management_and_activity",
+      "breakpoints": true
     }
   ]
 }
